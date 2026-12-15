@@ -21,7 +21,7 @@ use Predis\ClientInterface;
  * not handed out, the delivery count, the requeue, the dead letters, the idle recovery, the invalid
  * deliveries and every failure of Redis.
  *
- * @version    1.0.1
+ * @version    1.0.2
  * @package    Antevemus\ASpecificationRedisStreams\Tests
  * @subpackage Integration
  */
@@ -467,7 +467,7 @@ final class RedisStreamsSourceTest extends RedisTestCase
     public function testAnUnreachableServerIsARedisStreamsException(): void
     {
         $source = new RedisStreamsSource(new Client(['host' => '127.0.0.1', 'port' => 1, 'timeout' => 1.0]), 'agents', [self::A], 'w1', $this->topology);
-        $this->expectExceptionObject(new RedisStreamsException('Redis Streams could not create the consumer group: ConnectionException: Connection refused [tcp://127.0.0.1:1].'));
+        $this->expectExceptionObject(new RedisStreamsException('Redis Streams could not create the consumer group: StreamInitException: Connection refused [tcp://127.0.0.1:1].'));
         $source->receive(10, 0);
     }
 
@@ -587,6 +587,15 @@ final class RedisStreamsSourceTest extends RedisTestCase
         $source = $this->source([self::A]);
         $id = $this->redis->executeRaw(['XADD', $this->prefix . '.dead', '*', 'group', 'agents']);
         $this->assertSame([['brokerId' => '#', 'messageId' => null, 'reason' => '', 'deliveryCount' => 0, 'deadLetterId' => $id]], $source->deadLetters());
+    }
+
+    public function testADeadLetterOfAnotherGroupHidesNoneOfTheGroupAfterIt(): void
+    {
+        $source = $this->source([self::A]);
+        foreach ([['agents', 'first'], ['audit', 'not ours'], ['agents', 'second']] as [$group, $reason]) {
+            $this->redis->executeRaw(['XADD', $this->prefix . '.dead', '*', 'group', $group, 'reason', $reason]);
+        }
+        $this->assertSame(['first', 'second'], array_column($source->deadLetters(), 'reason'));
     }
 
     public function testOnlyWhatCanBeHandedOutIsClaimedAgain(): void

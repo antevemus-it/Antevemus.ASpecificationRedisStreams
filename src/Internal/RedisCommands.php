@@ -7,6 +7,7 @@ namespace Antevemus\ASpecificationRedisStreams\Internal;
 use Predis\ClientInterface;
 use Predis\Command\RawCommand;
 use Predis\Connection\ConnectionException;
+use Predis\Connection\Resource\Exception\StreamInitException;
 use Predis\Connection\Replication\ReplicationInterface;
 use Predis\Response\ErrorInterface;
 use Throwable;
@@ -28,7 +29,7 @@ use Throwable;
  * beginning with: ...`).
  *
  * @internal
- * @version    1.0.0
+ * @version    1.0.2
  * @package    Antevemus\ASpecificationRedisStreams
  * @subpackage Internal
  * @author     Heliton Junior (CTO) - <contato@antevemus.com.br>
@@ -76,7 +77,11 @@ final class RedisCommands
     {
         $class = substr(strrchr('\\' . $error::class, '\\'), 1);
 
-        return $error instanceof ConnectionException ? sprintf('%s: %s', $class, $error->getMessage()) : $class;
+        // predis 3 reports a connection that could not open as a StreamInitException, outside ConnectionException;
+        // both messages carry only the error of the socket and scheme://host:port, never a password
+        $connection = $error instanceof ConnectionException || $error instanceof StreamInitException;
+
+        return $connection ? sprintf('%s: %s', $class, $error->getMessage()) : $class;
     }
 
     /** The error code of an error reply (its first word), or what else came. */

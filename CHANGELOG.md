@@ -4,6 +4,21 @@ All notable changes to this package are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-15
+
+predis 2 can no longer be installed: every 2.x release is affected by security advisories of predis, one of them critical (Redis command injection on cluster and replication connections, `PKSA-f9j7-4qg7-xnh7`), and Composer refuses them. This package now requires predis 3.8.1, the first release free of all the advisories published so far.
+
+### Changed
+
+- **Requires `predis/predis` `^3.8.1`** (was `^2.0`). Nothing of the public API changes.
+- **The reason of a connection that could not open names `StreamInitException`.** predis 3 reports it as `Predis\Connection\Resource\Exception\StreamInitException`, outside `ConnectionException`, and the reason kept only the name of the class. It keeps the message again, which holds only the error of the socket and `scheme://host:port`, never a password: `Redis Streams did not confirm the batch of 1 message(s): StreamInitException: Connection refused [tcp://127.0.0.1:1].` (was `ConnectionException: ...` with predis 2).
+
+### Tests
+
+- `RedisCommandsTest::testAConnectionThatCouldNotOpenIsDescribedByItsClassAndItsMessage`.
+- `RedisStreamsSourceTest::testADeadLetterOfAnotherGroupHidesNoneOfTheGroupAfterIt`: a dead letter of another group between two of the group, in the last page of the dead letter stream, hides neither. No test failed when `continue` turned into `break` there.
+- Suite: 144 tests, 4 550 assertions with a Redis 7.4 server, on PHP 8.4.28 and on PHP 8.2 (95 tests are skipped without a server). Mutation testing with one thread: 383 mutants, 374 killed, 6 time-outs, 3 escaped (the two equivalent ones listed in `infection.json5` and the minimum idle time of the XCLAIM turned into 1 ms, which only a machine at rest kills); MSI 99.22%.
+
 ## [1.0.1] - 2026-11-18
 
 The contract tests move to the public battery of the core: `antevemus/aspecification` 2.15.0 ships `Antevemus\ASpecification\Messaging\Testing\MessagingContractTestCase`, the contract battery of `IMessageTransport` and `IMessageSource` for every broker satellite (the union of the private batteries of the Redis Streams and RabbitMQ satellites), and this package now runs it against Redis instead of a copy of its own. The public API (`src/`) is unchanged, and so is its behaviour; the floor of the core rises to `^2.15`.

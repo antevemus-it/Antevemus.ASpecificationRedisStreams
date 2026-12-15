@@ -15,7 +15,7 @@ use Predis\Client;
  * RedisStreamsTransport against the server: the layout of an entry, the global order, the cap of the
  * streams, a refused message among confirmed ones, a lost connection, and the secrecy of the reasons.
  *
- * @version    1.0.0
+ * @version    1.0.2
  * @package    Antevemus\ASpecificationRedisStreams\Tests
  * @subpackage Integration
  */
@@ -125,7 +125,7 @@ final class RedisStreamsTransportTest extends RedisTestCase
         $batch = [new Message('a.b.v1', ['secret' => 'S3CR3T']), new Message('a.c.v1')];
         $result = $transport->send($batch);
         $this->assertSame([], $result->confirmedIds());
-        $reason = 'Redis Streams did not confirm the batch of 2 message(s): ConnectionException: Connection refused [tcp://127.0.0.1:1].';
+        $reason = 'Redis Streams did not confirm the batch of 2 message(s): StreamInitException: Connection refused [tcp://127.0.0.1:1].';
         $this->assertSame([$batch[0]->messageId => $reason, $batch[1]->messageId => $reason], $result->failures());
     }
 

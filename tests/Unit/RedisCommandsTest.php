@@ -12,6 +12,7 @@ use Predis\Command\CommandInterface;
 use Predis\Connection\ConnectionException;
 use Predis\Connection\NodeConnectionInterface;
 use Predis\Connection\Replication\ReplicationInterface;
+use Predis\Connection\Resource\Exception\StreamInitException;
 use Predis\Protocol\ProtocolException;
 use Predis\Response\Error;
 use Predis\Response\Status;
@@ -21,7 +22,7 @@ use RuntimeException;
  * RedisCommands (internal) and RedisStreamsException: one round trip per pipeline, the master of a
  * replicated connection, and the only texts of a failure that may reach a reason.
  *
- * @version    1.0.0
+ * @version    1.0.2
  * @package    Antevemus\ASpecificationRedisStreams\Tests
  * @subpackage Unit
  */
@@ -68,6 +69,12 @@ final class RedisCommandsTest extends TestCase
         $connection = $this->createStub(NodeConnectionInterface::class);
         $failure = new ConnectionException($connection, 'Connection refused [tcp://127.0.0.1:1]');
         $this->assertSame('ConnectionException: Connection refused [tcp://127.0.0.1:1]', RedisCommands::describe($failure));
+    }
+
+    public function testAConnectionThatCouldNotOpenIsDescribedByItsClassAndItsMessage(): void
+    {
+        $failure = new StreamInitException('Connection refused [tcp://127.0.0.1:1]', 111);
+        $this->assertSame('StreamInitException: Connection refused [tcp://127.0.0.1:1]', RedisCommands::describe($failure));
     }
 
     public function testAnyOtherFailureIsDescribedByItsClassOnly(): void

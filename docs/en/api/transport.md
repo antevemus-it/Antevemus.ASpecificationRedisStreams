@@ -27,7 +27,7 @@ $offline = new RedisStreamsTransport(new Client(['host' => '127.0.0.1', 'port' =
 $message = new Message('crm.lead_created.v1', ['card' => '4111 1111 1111 1111'], orderingKey: 'lead:9', messageId: '01JCZ0000000000000000000AB');
 $result = $offline->send([$message]);
 $result->isConfirmed($message->messageId); // false
-$result->reasonOf($message->messageId); // 'Redis Streams did not confirm the batch of 1 message(s): ConnectionException: Connection refused [tcp://127.0.0.1:1].'
+$result->reasonOf($message->messageId); // 'Redis Streams did not confirm the batch of 1 message(s): StreamInitException: Connection refused [tcp://127.0.0.1:1].'
 ```
 
 A refused message reads, for example, `Redis refused message "crm.lead_created.v1" (id 01JCZ0000000000000000000AB, ordering key "lead:9") on stream "aspec.crm.lead_created.v1" (WRONGTYPE).`

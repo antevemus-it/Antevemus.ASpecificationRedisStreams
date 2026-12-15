@@ -11,6 +11,7 @@ predis 2 can no longer be installed: every 2.x release is affected by security a
 ### Changed
 
 - **Requires `predis/predis` `^3.8.1`** (was `^2.0`). Nothing of the public API changes.
+- **The Quality workflow (mutation testing) no longer runs on a schedule**, only by hand before each release: the code does not change between releases.
 - **The reason of a connection that could not open names `StreamInitException`.** predis 3 reports it as `Predis\Connection\Resource\Exception\StreamInitException`, outside `ConnectionException`, and the reason kept only the name of the class. It keeps the message again, which holds only the error of the socket and `scheme://host:port`, never a password: `Redis Streams did not confirm the batch of 1 message(s): StreamInitException: Connection refused [tcp://127.0.0.1:1].` (was `ConnectionException: ...` with predis 2).
 
 ### Tests

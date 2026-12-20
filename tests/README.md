@@ -16,4 +16,4 @@ ASPEC_REDIS_HOST=127.0.0.1 ASPEC_REDIS_PORT=16379 vendor/bin/phpunit
 | `Integration/` | `RedisStreamsTransportTest` (9) and `RedisStreamsSourceTest` (47) against Redis: the fields, the global order across streams, the cap, the group, the reading depth, the blocking, the requeue, the dead letters, the recovery, the invalid deliveries and every refusal of Redis. |
 | `Support/` | The bench of the battery over Redis (`RedisStreamsBench`, an `IMessagingBench` of the core) and the test server (`RedisServer`, `RedisTestCase`). |
 
-1.0.2: 144 tests, 4 550 assertions with Redis (95 skipped without); 1.0.1 had 142 tests and 4 548 assertions, 1.0.0 had 152 tests and 3 947 assertions. Mutation testing: see `infection.json5`.
+1.0.3: 144 tests, 4 550 assertions with Redis (95 skipped without), the same as 1.0.2; 1.0.1 had 142 tests and 4 548 assertions, 1.0.0 had 152 tests and 3 947 assertions. Mutation testing: see `infection.json5`.

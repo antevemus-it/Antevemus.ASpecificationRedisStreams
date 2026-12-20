@@ -3,9 +3,11 @@ name: Quality
 # Mutation testing with Infection over the whole src/, with the minimum scores of infection.json5 (measured
 # locally for 1.0.1 with one thread, set one point below), against a Redis 7.4 service. One thread, because
 # the documentation blocks that talk to Redis share the keys of the default prefix and two processes running
-# them at once kill mutants by that race (see infection.json5). Run by hand before each release, never on a
-# schedule: the code does not change between releases.
+# them at once kill mutants by that race (see infection.json5). Runs on every push to main (a release is a
+# push) and by hand, never on a schedule: the code does not change between releases.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

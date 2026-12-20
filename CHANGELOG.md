@@ -4,6 +4,18 @@ All notable changes to this package are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-20
+
+A PATCH release for the CI only. No change in `src/` nor in the tests.
+
+### Changed
+
+- **CI**: the test matrix runs PHP 8.2, 8.3, 8.4, 8.5 and 8.6 (8.5 and 8.6 added; the suite passes on PHP 8.5.14 and 8.6.1 with no change). The Quality workflow (mutation testing) runs on every push to `main` (each release is one) and by hand, instead of only by hand.
+
+### Notes
+
+- Suite: 144 tests with a Redis 7.4 server, none skipped, the same as in 1.0.2, on PHP 8.2.37, 8.3.37, 8.4.28, 8.5.14 and 8.6.1 (4 548 to 4 550 assertions from one run to another).
+
 ## [1.0.2] - 2026-12-15
 
 predis 2 can no longer be installed: every 2.x release is affected by security advisories of predis, one of them critical (Redis command injection on cluster and replication connections, `PKSA-f9j7-4qg7-xnh7`), and Composer refuses them. This package now requires predis 3.8.1, the first release free of all the advisories published so far.
